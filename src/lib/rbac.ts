@@ -1,19 +1,21 @@
-import type { User } from '@/types';
 import { ROLES } from '@/types';
+
+/** Minimal user shape for RBAC (role + organizationId). Accepts full User or nav-style minimal object. */
+export type UserForRbac = { role?: string; organizationId?: string | null } | null;
 
 /**
  * PLATFORM_OWNER can see and do everything (all orgs, all features).
  * Other roles are scoped to their organization; visibility is role-based.
  */
-export function isPlatformOwner(user: User | null): boolean {
+export function isPlatformOwner(user: UserForRbac): boolean {
   return user?.role === ROLES.PLATFORM_OWNER;
 }
 
-export function isSuperAdmin(user: User | null): boolean {
+export function isSuperAdmin(user: UserForRbac): boolean {
   return user?.role === ROLES.SUPER_ADMIN;
 }
 
-export function isAdminOrAbove(user: User | null): boolean {
+export function isAdminOrAbove(user: UserForRbac): boolean {
   return (
     user?.role === ROLES.PLATFORM_OWNER ||
     user?.role === ROLES.SUPER_ADMIN ||
@@ -22,44 +24,44 @@ export function isAdminOrAbove(user: User | null): boolean {
 }
 
 /** Platform-level: create/list/edit organizations and assign super admins. Only PLATFORM_OWNER. */
-export function canAccessOrganizations(user: User | null): boolean {
+export function canAccessOrganizations(user: UserForRbac): boolean {
   return isPlatformOwner(user);
 }
 
 /** Organisation onboarding: create org + assign super admin. Only PLATFORM_OWNER. */
-export function canOnboardOrganisation(user: User | null): boolean {
+export function canOnboardOrganisation(user: UserForRbac): boolean {
   return isPlatformOwner(user);
 }
 
 /** Create/manage users in org. Requires org context; SUPER_ADMIN/ADMIN/PLATFORM_OWNER (when in org). */
-export function canAccessUsers(user: User | null): boolean {
+export function canAccessUsers(user: UserForRbac): boolean {
   if (!user) return false;
   if (isPlatformOwner(user)) return true;
   return !!user.organizationId;
 }
 
 /** Cohorts: org-scoped. Any authenticated user with org can view; create/update/delete by permission on backend. */
-export function canAccessCohorts(user: User | null): boolean {
+export function canAccessCohorts(user: UserForRbac): boolean {
   if (!user) return false;
   if (isPlatformOwner(user)) return true;
   return !!user.organizationId;
 }
 
 /** Courses: org-scoped. */
-export function canAccessCourses(user: User | null): boolean {
+export function canAccessCourses(user: UserForRbac): boolean {
   if (!user) return false;
   if (isPlatformOwner(user)) return true;
   return !!user.organizationId;
 }
 
 /** Modules: list is public on backend; admin view for all authenticated. */
-export function canAccessModules(user: User | null): boolean {
+export function canAccessModules(user: UserForRbac): boolean {
   if (!user) return false;
   if (isPlatformOwner(user)) return true;
   return !!user.organizationId;
 }
 
 /** Whether the user should see the org switcher (PLATFORM_OWNER with orgs or when they can onboard). */
-export function canSwitchOrganization(user: User | null): boolean {
+export function canSwitchOrganization(user: UserForRbac): boolean {
   return isPlatformOwner(user);
 }

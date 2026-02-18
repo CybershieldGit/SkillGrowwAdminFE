@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       { countryCode, phoneNumber, otp, name },
       orgId || undefined
     );
-    const data = res.data?.data as (AuthResponse['token'] & { user: User }) | undefined;
+    const data = res.data?.data as AuthResponse | undefined;
     if (!data?.token || !data?.user) throw new Error('Invalid response');
     if (typeof window !== 'undefined') {
       localStorage.setItem('access_token', data.token.accessToken);

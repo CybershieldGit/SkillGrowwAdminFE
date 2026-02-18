@@ -230,7 +230,7 @@ export default function UsersPage() {
 
       {(isSuperAdmin(user) || isPlatformOwner(user)) && (
         <div className="text-sm text-slate-500">
-          As {user.role} you can also promote users to ADMIN or grant permissions via the backend APIs (PATCH /org/users/:userId/role, POST /org/permissions/grant). A dedicated UI for role/permission management can be added later.
+          As {user?.role} you can also promote users to ADMIN or grant permissions via the backend APIs (PATCH /org/users/:userId/role, POST /org/permissions/grant). A dedicated UI for role/permission management can be added later.
         </div>
       )}
     </div>
