@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance } from 'axios';
 import { toast } from 'sonner';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://alec-nonexpressive-overrigorously.ngrok-free.dev';
 
 export const api: AxiosInstance = axios.create({
   baseURL: API_URL,
