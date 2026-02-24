@@ -109,6 +109,7 @@ export interface Course {
   title: string;
   description?: string;
   organizationId?: string;
+  instructorId?: string;
   cohortId?: string;
   isPublished?: boolean;
   fee?: { amount: number; discount: number; total: number };
@@ -121,6 +122,92 @@ export interface Course {
   updatedAt?: string;
 }
 
+export interface CreateCourseDto {
+  title: string;
+  description?: string;
+  fee?: { amount: number; discount?: number };
+  cohortId?: string;
+  isPublished?: boolean;
+  thumbnail?: string;
+  category?: string;
+}
+
+export interface ContentModule {
+  _id: string;
+  title: string;
+  description?: string;
+  organizationId?: string;
+  courseId?: string;
+  order?: number;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateModuleDto {
+  title: string;
+  description?: string;
+  courseId?: string;
+  order?: number;
+  isActive?: boolean;
+}
+
+export interface Chapter {
+  _id: string;
+  organizationId?: string;
+  moduleId: string;
+  title: string;
+  description?: string;
+  order?: number;
+  isActive?: boolean;
+  content?: string;
+  videoUrl?: string;
+  pdfUrl?: string;
+  thumbnail?: string;
+  duration?: number;
+  contentType?: 'video' | 'pdf' | 'text' | 'mixed';
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateChapterDto {
+  moduleId: string;
+  title: string;
+  description?: string;
+  order?: number;
+  isActive?: boolean;
+  content?: string;
+  videoUrl?: string;
+  pdfUrl?: string;
+  thumbnail?: string;
+  duration?: number;
+  contentType?: 'video' | 'pdf' | 'text' | 'mixed';
+}
+
+export interface PermissionInfo {
+  key: string;
+  group: string;
+  label: string;
+}
+
+export interface UserPermissions {
+  userId: string;
+  role: string;
+  assignedPermissions: string[];
+  effectivePermissions: string[];
+}
+
+export interface UploadedFile {
+  _id?: string;
+  name: string;
+  key: string;
+  baseUrl: string;
+  imgUrl: string;
+  mimeType?: string;
+  size?: number;
+}
+
+/** @deprecated Use ContentModule instead */
 export interface Module {
   _id: string;
   name?: string;
@@ -141,6 +228,10 @@ export const PERMISSIONS = {
   MODULE_READ: 'module:read',
   MODULE_UPDATE: 'module:update',
   MODULE_DELETE: 'module:delete',
+  CHAPTER_CREATE: 'chapter:create',
+  CHAPTER_READ: 'chapter:read',
+  CHAPTER_UPDATE: 'chapter:update',
+  CHAPTER_DELETE: 'chapter:delete',
   COURSE_CREATE: 'course:create',
   COURSE_READ: 'course:read',
   COURSE_UPDATE: 'course:update',
@@ -155,6 +246,7 @@ export const MODULE_KEYS = {
   COURSES: 'courses',
   COHORTS: 'cohorts',
   MODULES: 'modules',
+  CHAPTERS: 'chapters',
   ASSESSMENTS: 'assessments',
 } as const;
 
