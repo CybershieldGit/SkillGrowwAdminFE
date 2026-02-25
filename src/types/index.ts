@@ -139,7 +139,10 @@ export interface ContentModule {
   organizationId?: string;
   courseId?: string;
   order?: number;
+  duration?: number;
   isActive?: boolean;
+  content?: string;
+  videoUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -149,7 +152,10 @@ export interface CreateModuleDto {
   description?: string;
   courseId?: string;
   order?: number;
+  duration?: number;
   isActive?: boolean;
+  content?: string;
+  videoUrl?: string;
 }
 
 export interface Chapter {
