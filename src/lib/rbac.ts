@@ -61,6 +61,11 @@ export function canAccessModules(user: UserForRbac): boolean {
   return !!user.organizationId;
 }
 
+/** Permissions management: grant/revoke/set user permissions. Same visibility as Users (org context or PO). */
+export function canAccessPermissions(user: UserForRbac): boolean {
+  return canAccessUsers(user);
+}
+
 /** Whether the user should see the org switcher (PLATFORM_OWNER with orgs or when they can onboard). */
 export function canSwitchOrganization(user: UserForRbac): boolean {
   return isPlatformOwner(user);

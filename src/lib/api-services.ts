@@ -79,6 +79,9 @@ export const platformApi = {
 
 // ----- Org admin (tenant-scoped; requires x-org-id) -----
 export const orgApi = {
+  listUsers: () =>
+    api.get<ApiResponse<(User & { _id: string; createdAt?: string })[]>>('/v1/org/users'),
+
   createUser: (body: {
     email?: string;
     name?: string;
