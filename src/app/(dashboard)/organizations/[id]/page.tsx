@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { platformApi } from '@/lib/api-services';
 import type { Organization, CreateOrganizationDto, AssignSuperAdminDto, ModuleKeyInfo, OrgModuleInfo } from '@/types';
 import type { User } from '@/types';
-import { ArrowLeft, Shield, Loader2, Users } from 'lucide-react';
+import { ArrowLeft, Shield, Loader2, Users, Trash2 } from 'lucide-react';
 
 export default function OrganizationDetailPage() {
   const params = useParams();
@@ -31,6 +31,7 @@ export default function OrganizationDetailPage() {
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersError, setUsersError] = useState<string | null>(null);
   const [roleUpdating, setRoleUpdating] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   function getUserId(u: User & { _id?: unknown; id?: string }): string {
     const raw = (u as { _id?: unknown })._id;
@@ -110,6 +111,25 @@ export default function OrganizationDetailPage() {
       setError(Array.isArray(msg) ? msg.join(', ') : msg ?? 'Update failed');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!org) return;
+    const confirmed = window.confirm(
+      `Delete "${org.name}" and all its data (users, cohorts, courses, modules, chapters, orders, permissions)? This cannot be undone.`
+    );
+    if (!confirmed) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await platformApi.deleteOrg(id);
+      router.push('/organizations');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(Array.isArray(msg) ? msg.join(', ') : msg ?? 'Delete failed');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -424,6 +444,22 @@ export default function OrganizationDetailPage() {
             })}
           </ul>
         )}
+      </div>
+
+      <div className="bg-white rounded-xl border border-red-200 p-6">
+        <h3 className="font-medium text-red-800 mb-1">Danger zone</h3>
+        <p className="text-sm text-slate-600 mb-4">
+          Permanently delete this organisation and all associated data. This cannot be undone.
+        </p>
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={deleting}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 font-medium"
+        >
+          {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+          Delete organisation
+        </button>
       </div>
     </div>
   );

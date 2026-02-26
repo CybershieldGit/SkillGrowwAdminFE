@@ -1,22 +1,36 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { platformApi } from '@/lib/api-services';
 import type { Organization } from '@/types';
-import { Building2, ChevronRight, Rocket } from 'lucide-react';
+import { Building2, ChevronRight, Rocket, Trash2, Loader2 } from 'lucide-react';
 
 export default function OrganizationsPage() {
   const [list, setList] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const fetchList = useCallback(async () => {
+    try {
+      const res = await platformApi.listOrgs();
+      const data = res.data?.data;
+      setList(Array.isArray(data) ? data : []);
+    } catch {
+      setList([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      setLoading(true);
       try {
         const res = await platformApi.listOrgs();
         const data = res.data?.data;
-        setList(Array.isArray(data) ? data : []);
+        if (!cancelled) setList(Array.isArray(data) ? data : []);
       } catch {
         if (!cancelled) setList([]);
       } finally {
@@ -63,10 +77,10 @@ export default function OrganizationsPage() {
         ) : (
           <ul className="divide-y divide-slate-200">
             {list.map((org) => (
-              <li key={org._id}>
+              <li key={org._id} className="flex items-center gap-2">
                 <Link
                   href={`/organizations/${org._id}`}
-                  className="flex items-center justify-between px-4 py-4 hover:bg-slate-50"
+                  className="flex flex-1 items-center justify-between px-4 py-4 hover:bg-slate-50"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center">
@@ -79,6 +93,29 @@ export default function OrganizationsPage() {
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-400" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    if (!window.confirm(`Delete "${org.name}" and all its data? This cannot be undone.`)) return;
+                    setDeletingId(org._id);
+                    try {
+                      await platformApi.deleteOrg(org._id);
+                      await fetchList();
+                    } finally {
+                      setDeletingId(null);
+                    }
+                  }}
+                  disabled={deletingId !== null}
+                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                  title="Delete organisation"
+                >
+                  {deletingId === org._id ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-5 h-5" />
+                  )}
+                </button>
               </li>
             ))}
           </ul>

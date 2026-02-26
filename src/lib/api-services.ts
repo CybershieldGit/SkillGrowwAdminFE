@@ -63,6 +63,8 @@ export const platformApi = {
   }) => api.post<ApiResponse<{ organization: Organization; user: User }>>('/v1/platform/orgs/with-super-admin', body),
   updateOrg: (orgId: string, dto: Partial<CreateOrganizationDto>) =>
     api.patch<ApiResponse<Organization>>(`/v1/platform/orgs/${orgId}`, dto),
+  deleteOrg: (orgId: string) =>
+    api.delete<ApiResponse<{ deleted: string }>>(`/v1/platform/orgs/${orgId}`),
   assignSuperAdmin: (orgId: string, dto: AssignSuperAdminDto) =>
     api.post<ApiResponse<User>>(`/v1/platform/orgs/${orgId}/super-admin`, dto),
 

@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance } from 'axios';
 import { toast } from 'sonner';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev-api.skillgroww.com';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export const api: AxiosInstance = axios.create({
   baseURL: API_URL,

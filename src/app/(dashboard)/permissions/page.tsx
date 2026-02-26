@@ -80,32 +80,49 @@ export default function PermissionsPage() {
     }
   }, [platformOwnerWithOrg, currentOrgId, user?.role, fetchUsers]);
 
+  // Load available permissions once (works without org for PLATFORM_OWNER)
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      setMetaLoading(true);
       try {
-        const [orgRes, availRes] = await Promise.all([
-          permissionsApi.listOrgPermissions(),
-          permissionsApi.listAvailable(),
-        ]);
+        const availRes = await permissionsApi.listAvailable();
         if (!cancelled) {
-          setOrgPermKeys(orgRes.data?.data?.permissions ?? []);
           setAvailable(Array.isArray(availRes.data?.data) ? availRes.data.data : []);
         }
       } catch {
-        if (!cancelled) {
-          setOrgPermKeys([]);
-          setAvailable([]);
-        }
-      } finally {
-        if (!cancelled) setMetaLoading(false);
+        if (!cancelled) setAvailable([]);
       }
     })();
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Load org permissions only when we have tenant context (avoids 400 when PLATFORM_OWNER has no org selected)
+  useEffect(() => {
+    if (!currentOrgId) {
+      setOrgPermKeys([]);
+      return;
+    }
+    let cancelled = false;
+    setMetaLoading(true);
+    permissionsApi
+      .listOrgPermissions()
+      .then((res) => {
+        if (!cancelled) {
+          setOrgPermKeys(res.data?.data?.permissions ?? []);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setOrgPermKeys([]);
+      })
+      .finally(() => {
+        if (!cancelled) setMetaLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentOrgId]);
 
   useEffect(() => {
     if (!selectedUserId) {
