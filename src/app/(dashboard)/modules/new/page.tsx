@@ -138,7 +138,7 @@ export default function NewModulePage() {
           onChange={(url) => setDto((d) => ({ ...d, videoUrl: url }))}
           folder="modules/videos"
           accept="video/*"
-          hint="Upload a video file or paste a URL."
+          hint="Upload returns an HLS master URL when the API supports it. After creating the module, edit it to link uploads to the module for automatic videoUrl updates."
         />
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Content</label>

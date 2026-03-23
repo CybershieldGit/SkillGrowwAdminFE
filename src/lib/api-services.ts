@@ -15,7 +15,8 @@ import type {
   Chapter,
   CreateChapterDto,
   UploadedFile,
-  Module,
+  CompleteUploadResponseData,
+  VideoProcessingStatus,
   ModuleKeyInfo,
   OrgModuleInfo,
   PermissionInfo,
@@ -178,9 +179,30 @@ export const permissionsApi = {
 
 // ----- Files (upload) -----
 export const filesApi = {
-  initiate: (body: { fileName: string; mimeType: string; folder?: string }) =>
-    api.post<ApiResponse<{ uploadId: string; fileKey: string; signedUrl: string; expiresIn: number }>>('/v1/files/upload/initiate', body),
+  initiate: (body: {
+    fileName: string;
+    mimeType: string;
+    folder?: string;
+    callbackUrl?: string;
+    /** Attach finished HLS URL to this module (module edit page). */
+    moduleId?: string;
+    /** Attach finished HLS URL to this chapter. */
+    chapterId?: string;
+  }) =>
+    api.post<ApiResponse<{ uploadId: string; fileKey: string; signedUrl: string; expiresIn: number }>>(
+      '/v1/files/upload/initiate',
+      body,
+    ),
   complete: (body: { uploadId: string; fileKey: string; fileSize?: string }) =>
-    api.post<ApiResponse<{ fileId: string; file: UploadedFile }>>('/v1/files/upload/complete', body),
+    api.post<ApiResponse<CompleteUploadResponseData>>('/v1/files/upload/complete', body),
+  /** Multipart: fields folder, moduleId, chapterId (optional), then file — saves to disk for local HLS transcoding. */
+  uploadDirect: (formData: FormData) =>
+    api.post<ApiResponse<CompleteUploadResponseData>>('/v1/files/upload/direct', formData),
   get: (id: string) => api.get<ApiResponse<UploadedFile>>(`/v1/files/${id}`),
+};
+
+// ----- Video processing (HLS) -----
+export const videosApi = {
+  getProcessing: (videoProcessingId: string) =>
+    api.get<ApiResponse<VideoProcessingStatus>>(`/v1/videos/processing/${videoProcessingId}`),
 };

@@ -14,6 +14,11 @@ api.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   const orgId = localStorage.getItem('x_org_id');
   if (orgId) config.headers['x-org-id'] = orgId;
+  // Default instance uses Content-Type: application/json — must not send that for multipart uploads
+  // or the server receives JSON and req.isMultipart() is false.
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
   return config;
 });
 

@@ -213,6 +213,27 @@ export interface UploadedFile {
   size?: number;
 }
 
+/** POST /v1/files/upload/complete — extended for video → HLS */
+export interface CompleteUploadResponseData {
+  fileId: string;
+  file: UploadedFile & { _id?: string; createdAt?: string; updatedAt?: string };
+  videoProcessingId?: string;
+  hlsMasterUrl?: string;
+  videoProcessingStatus?: 'pending' | 'failed_to_enqueue';
+}
+
+export interface VideoProcessingStatus {
+  videoProcessingId: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  masterPlaylistUrl: string | null;
+  chapterId: string | null;
+  moduleId: string | null;
+  errorMessage: string | null;
+  durationSeconds?: number | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 /** @deprecated Use ContentModule instead */
 export interface Module {
   _id: string;

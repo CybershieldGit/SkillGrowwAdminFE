@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { modulesApi, coursesApi } from '@/lib/api-services';
-import type { ContentModule, Course } from '@/types';
+import { modulesApi, coursesApi, chaptersApi } from '@/lib/api-services';
+import type { ContentModule, Course, Chapter } from '@/types';
 import FileUpload from '@/components/FileUpload';
 import { ArrowLeft, Layers, Loader2, Save } from 'lucide-react';
 
@@ -16,6 +16,22 @@ export default function ModuleDetailPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [chaptersLoading, setChaptersLoading] = useState(true);
+  const [newChapterTitle, setNewChapterTitle] = useState('');
+  const [creatingChapter, setCreatingChapter] = useState(false);
+
+  const loadChapters = useCallback(async () => {
+    setChaptersLoading(true);
+    try {
+      const res = await chaptersApi.byModuleAdmin(id);
+      setChapters(Array.isArray(res.data?.data) ? res.data.data : []);
+    } catch {
+      setChapters([]);
+    } finally {
+      setChaptersLoading(false);
+    }
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,6 +53,10 @@ export default function ModuleDetailPage() {
     })();
     return () => { cancelled = true; };
   }, [id]);
+
+  useEffect(() => {
+    void loadChapters();
+  }, [loadChapters]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +81,31 @@ export default function ModuleDetailPage() {
       setError(Array.isArray(msg) ? msg.join(', ') : msg ?? 'Update failed');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCreateChapter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newChapterTitle.trim();
+    if (!title) return;
+    setCreatingChapter(true);
+    setError(null);
+    try {
+      const nextOrder = chapters.length ? Math.max(...chapters.map((c) => c.order ?? 0)) + 1 : 0;
+      await chaptersApi.create({
+        moduleId: id,
+        title,
+        order: nextOrder,
+        isActive: true,
+        contentType: 'video',
+      });
+      setNewChapterTitle('');
+      await loadChapters();
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(Array.isArray(msg) ? msg.join(', ') : msg ?? 'Failed to create chapter');
+    } finally {
+      setCreatingChapter(false);
     }
   };
 
@@ -155,12 +200,13 @@ export default function ModuleDetailPage() {
           </div>
         </div>
         <FileUpload
-          label="Video"
+          label="Video (module)"
           value={mod.videoUrl}
-          onChange={(url) => setMod((m) => m ? { ...m, videoUrl: url } : m)}
+          onChange={(url) => setMod((m) => (m ? { ...m, videoUrl: url } : m))}
           folder="modules/videos"
           accept="video/*"
-          hint="Upload a video file or paste a URL."
+          moduleId={id}
+          hint="Upload generates HLS; this module’s videoUrl is updated on the server when transcoding finishes. You can still Save to persist other fields."
         />
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Content</label>
@@ -192,6 +238,47 @@ export default function ModuleDetailPage() {
           </button>
         </div>
       </form>
+
+      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+        <h3 className="text-lg font-semibold text-slate-800">Chapters</h3>
+        <p className="text-sm text-slate-500">
+          Add lessons inside this module. Open a chapter to upload video (HLS) for that lesson.
+        </p>
+        {chaptersLoading ? (
+          <Loader2 className="w-6 h-6 text-emerald-600 animate-spin" />
+        ) : chapters.length === 0 ? (
+          <p className="text-sm text-slate-500">No chapters yet.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 border border-slate-100 rounded-lg">
+            {chapters.map((ch) => (
+              <li key={ch._id} className="px-3 py-2 flex items-center justify-between gap-2 text-sm">
+                <Link href={`/chapters/${ch._id}`} className="text-emerald-700 hover:underline font-medium">
+                  {ch.title}
+                </Link>
+                <span className="text-slate-400 text-xs">order {ch.order ?? 0}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row gap-2 sm:items-end">
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">New chapter title</label>
+            <input
+              value={newChapterTitle}
+              onChange={(e) => setNewChapterTitle(e.target.value)}
+              placeholder="e.g. Introduction"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={creatingChapter || !newChapterTitle.trim()}
+            className="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium hover:bg-slate-900 disabled:opacity-50"
+          >
+            {creatingChapter ? 'Adding…' : 'Add chapter'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
